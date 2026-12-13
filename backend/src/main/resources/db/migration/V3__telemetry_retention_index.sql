@@ -1,0 +1,1 @@
+CREATE INDEX idx_telemetry_received_at ON telemetry_events (received_at);
