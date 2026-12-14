@@ -30,6 +30,8 @@ public class SimulatorApplication {
         String baseUrl = env("IOTMS_URL", "http://localhost:8080");
         int deviceCount = Integer.parseInt(env("SIM_DEVICES", "5"));
         long heartbeatMs = Long.parseLong(env("SIM_HEARTBEAT_SECONDS", "10")) * 1000;
+        long saleMinMs = Long.parseLong(env("SIM_SALE_MIN_SECONDS", "3")) * 1000;
+        long saleMaxMs = Math.max(saleMinMs, Long.parseLong(env("SIM_SALE_MAX_SECONDS", "12")) * 1000);
 
         ApiClient api = new ApiClient(baseUrl);
         Random random = new Random();
@@ -49,7 +51,7 @@ public class SimulatorApplication {
                 int quantity = 6 + random.nextInt(SimulatedDevice.CAPACITY - 5); // 6..12
                 SimulatedDevice.setStock(api, deviceId, productId, quantity);
             }
-            devices.add(new SimulatedDevice(api, deviceId, serial, productIds, heartbeatMs));
+            devices.add(new SimulatedDevice(api, deviceId, serial, productIds, heartbeatMs, saleMinMs, saleMaxMs));
         }
 
         for (SimulatedDevice device : devices) {

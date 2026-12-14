@@ -23,22 +23,27 @@ public class SimulatedDevice implements Runnable {
     private final String serial;
     private final List<Long> productIds;
     private final long heartbeatMs;
+    private final long saleMinMs;
+    private final long saleMaxMs;
     private final Random random = new Random();
 
     public SimulatedDevice(ApiClient api, UUID deviceId, String serial,
-                           List<Long> productIds, long heartbeatMs) {
+                           List<Long> productIds, long heartbeatMs,
+                           long saleMinMs, long saleMaxMs) {
         this.api = api;
         this.deviceId = deviceId;
         this.serial = serial;
         this.productIds = productIds;
         this.heartbeatMs = heartbeatMs;
+        this.saleMinMs = saleMinMs;
+        this.saleMaxMs = saleMaxMs;
     }
 
     @Override
     public void run() {
         long now = System.currentTimeMillis();
         long nextHeartbeat = now + random.nextInt((int) heartbeatMs); // stagger the machines
-        long nextSale = now + between(3_000, 12_000);
+        long nextSale = now + between(saleMinMs, saleMaxMs);
         long nextOutage = now + between(90_000, 240_000);
         long offlineUntil = 0;
 
@@ -64,7 +69,7 @@ public class SimulatedDevice implements Runnable {
                 }
                 if (now >= nextSale) {
                     attemptSale();
-                    nextSale = now + between(3_000, 12_000);
+                    nextSale = now + between(saleMinMs, saleMaxMs);
                 }
                 pause(500);
             } catch (InterruptedException e) {
