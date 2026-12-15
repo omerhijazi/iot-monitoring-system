@@ -15,6 +15,10 @@ import java.util.UUID;
 public interface TelemetryEventRepository extends JpaRepository<TelemetryEvent, Long> {
     List<TelemetryEvent> findTop50ByDeviceIdOrderByReceivedAtDesc(UUID deviceId);
 
+    /**
+     * Deletes expired heartbeats in bounded batches. PostgreSQL does not support {@code DELETE ... LIMIT},
+     * so we select up to {@code batchSize} IDs in a subquery to avoid long table locks and WAL spikes.
+     */
     @Modifying
     @Transactional
     @Query(value = """
@@ -25,6 +29,7 @@ public interface TelemetryEventRepository extends JpaRepository<TelemetryEvent, 
         """, nativeQuery = true)
     int deleteOldHeartbeats(@Param("cutoff") Instant cutoff, @Param("batchSize") int batchSize);
 
+    /** Deletes non-heartbeat events in bounded batches; see {@link #deleteOldHeartbeats} for why batching is used. */
     @Modifying
     @Transactional
     @Query(value = """

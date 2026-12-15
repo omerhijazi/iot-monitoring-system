@@ -44,7 +44,12 @@ public class InventoryService {
         repository.save(inventory);
     }
 
-    /** Called by the transaction flow. Throws if stock is insufficient. */
+    /**
+     * Decrements stock atomically via {@link DeviceInventoryRepository#decrementStock} rather than
+     * a read-check-save sequence, preventing overselling under concurrent purchases.
+     *
+     * @throws InsufficientStockException if the item does not exist or has fewer than {@code quantity} units
+     */
     @Transactional
     public void dispense(UUID deviceId, Long productId, int quantity) {
         int updated = repository.decrementStock(deviceId, productId, quantity);

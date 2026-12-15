@@ -10,6 +10,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.function.IntSupplier;
 
+/**
+ * Scheduled cleanup job that enforces tiered retention: high-volume {@code HEARTBEAT} rows expire
+ * sooner (default 3 days) than rarer operational events like {@code ERROR} (default 30 days).
+ */
 @Component
 public class TelemetryRetentionJob {
 

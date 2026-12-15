@@ -71,6 +71,11 @@ public class ReportService {
         return response(r, repository.topProducts(r.start(), r.end(), safeLimit));
     }
 
+    /**
+     * Computes each device's uptime from its status-change history rather than a single status column.
+     * Clamps {@code windowEnd} to {@code now} (future hours aren't observed yet) and starts at
+     * {@code device.createdAt} so newly registered devices aren't penalized for time before they existed.
+     */
     public ReportResponse<List<DeviceUptime>> uptime(LocalDate from, LocalDate to) {
         Range r = range(from, to);
         Instant now = Instant.now();
@@ -113,7 +118,10 @@ public class ReportService {
         return new DeviceUptime(device.id(), device.name(), percent, online.toSeconds(), observed, outages);
     }
 
-    /** Dates are inclusive and interpreted in the report time zone. Default: the last 7 days. */
+    /**
+     * Converts inclusive local dates in {@code zone} into half-open UTC instants {@code [start, end)}
+     * so boundary queries don't drop or double-count midnight events. Defaults to the last 7 days.
+     */
     private Range range(LocalDate from, LocalDate to) {
         LocalDate toDate = to != null ? to : LocalDate.now(zone);
         LocalDate fromDate = from != null ? from : toDate.minusDays(6);

@@ -37,6 +37,11 @@ public class DeviceService {
         return repository.findById(id).orElseThrow(() -> new DeviceNotFoundException(id));
     }
 
+    /**
+     * Updates {@code lastSeenAt} on any device activity (telemetry or sale) and records an
+     * {@link DeviceStatus#ONLINE} transition only when the device was previously {@link DeviceStatus#OFFLINE},
+     * avoiding duplicate history rows on every heartbeat.
+     */
     @Transactional
     public Device touch(UUID id) {
         Device device = getById(id);

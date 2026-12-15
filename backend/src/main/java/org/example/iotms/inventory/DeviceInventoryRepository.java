@@ -10,7 +10,13 @@ import java.util.UUID;
 
 public interface DeviceInventoryRepository extends JpaRepository<DeviceInventory, DeviceInventoryId> {
 
-    /** Atomic: only decrements if enough stock remains. Returns rows updated (0 or 1). */
+    /**
+     * Atomic conditional decrement that prevents overselling and lost updates under concurrency.
+     * Instead of reading stock in Java, checking {@code quantity >= qty}, and saving (which races when
+     * multiple buyers hit the same item simultaneously), PostgreSQL evaluates and updates in one statement.
+     *
+     * @return {@code 1} if stock was sufficient and decremented, or {@code 0} if missing/insufficient
+     */
     @Modifying
     @Query("""
             UPDATE DeviceInventory i SET i.quantity = i.quantity - :qty

@@ -11,6 +11,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Periodically marks silent devices {@link DeviceStatus#OFFLINE} when they stop sending heartbeats or sales.
+ */
 @Component
 public class DeviceStatusMonitor {
 
@@ -28,6 +31,11 @@ public class DeviceStatusMonitor {
         this.offlineAfter = Duration.ofSeconds(offlineAfterSeconds);
     }
 
+    /**
+     * Finds {@link DeviceStatus#ONLINE} devices whose {@code lastSeenAt} is older than {@code offlineAfter}
+     * and records the {@link DeviceStatus#OFFLINE} transition at {@code lastSeenAt} (when the device actually
+     * went quiet) rather than the poll time, keeping uptime calculations accurate.
+     */
     @Scheduled(fixedDelayString = "${iotms.device.offline-check-interval-ms:15000}")
     @Transactional
     public void markStaleDevicesOffline() {

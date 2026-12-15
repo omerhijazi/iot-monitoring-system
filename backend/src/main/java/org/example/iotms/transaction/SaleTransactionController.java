@@ -18,6 +18,7 @@ public class SaleTransactionController {
         this.service = service;
     }
 
+    /** Returns {@code 201 Created} for a new sale, or {@code 200 OK} when returning an idempotent retry. */
     @PostMapping
     public ResponseEntity<SaleTransactionResponse> record(@PathVariable UUID deviceId,
                                                           @Valid @RequestBody RecordTransactionRequest request) {

@@ -14,7 +14,13 @@ public interface SaleTransactionRepository extends JpaRepository<SaleTransaction
 
     List<SaleTransaction> findTop50ByDeviceIdOrderByOccurredAtDesc(UUID deviceId);
 
-    /** Returns 1 if this call inserted the row, 0 if a row with this ID already exists. */
+    /**
+     * Idempotent insert settled by the database primary key ({@code id}).
+     * Fixes a race in a read-then-insert check where concurrent retries could both pass the read
+     * and collide on insert; with {@code ON CONFLICT (id) DO NOTHING}, exactly one caller wins.
+     *
+     * @return {@code 1} if this call inserted the row, or {@code 0} if a row with {@code id} already exists
+     */
     @Modifying
     @Query(value = """
             INSERT INTO transactions (id, device_id, product_id, quantity, amount, payment_status, occurred_at, received_at)

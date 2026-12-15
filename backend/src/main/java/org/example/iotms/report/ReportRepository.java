@@ -12,6 +12,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Read-only reporting queries executed via {@link JdbcClient} against PostgreSQL.
+ * Uses native SQL for PostgreSQL-specific aggregates ({@code FILTER}, {@code AT TIME ZONE})
+ * and to keep dashboard aggregations in a single round-trip.
+ */
 @Repository
 public class ReportRepository {
 
@@ -68,6 +73,10 @@ public class ReportRepository {
                 .list();
     }
 
+    /**
+     * Buckets successful sales by local calendar day in {@code zone} rather than UTC so sales near
+     * midnight (e.g. 00:30 Riyadh time) land on the correct local day.
+     */
     public List<DailySales> dailySales(Instant start, Instant end, String zone, UUID deviceId) {
         String deviceFilter = deviceId != null ? "AND t.device_id = :deviceId" : "";
         var spec = jdbc.sql("""
@@ -124,6 +133,10 @@ public class ReportRepository {
                 .list();
     }
 
+    /**
+     * Returns the most recent status recorded at or before {@code at}.
+     * Uses {@code id DESC} as a deterministic tie-breaker when two transitions share the same timestamp.
+     */
     public Optional<DeviceStatus> statusAt(UUID deviceId, Instant at) {
         return jdbc.sql("""
                 SELECT status FROM device_status_history
